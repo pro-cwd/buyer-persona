@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Encuesta Masiva Buyer Persona</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f8f9fa;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      max-width: 900px;
+      margin: auto;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+    input {
+      margin-top: 5px;
+      padding: 8px;
+      width: 120px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .group {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fdfdfd;
+    }
+    .inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 10px;
+    }
+    .inline label {
+      font-weight: normal;
+      margin-top: 0;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-submit {
+      background: #007bff;
+      color: #fff;
+    }
+    .btn-reset {
+      background: #dc3545;
+      color: #fff;
+    }
+    #results {
+      margin-top: 40px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #buyerPersona {
+      margin-top: 20px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Encuesta Masiva Buyer Persona</h2>
+  
+  <form id="surveyForm">
+    
+    <div class="group">
+      <label>Sexo (cantidad):</label>
+      <div class="inline">
+        <label>Hombres <input type="number" id="hombres" min="0" value="0"></label>
+        <label>Mujeres <input type="number" id="mujeres" min="0" value="0"></label>
+        <label>Otro <input type="number" id="otros" min="0" value="0"></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <label>Edades (cantidad por rango):</label>
+      <div class="inline">
+        <label>18-23 <input type="number" id="edad1" min="0" value="0"></label>
+        <label>24-28 <input type="number" id="edad2" min="0" value="0"></label>
+        <label>29-33 <input type="number" id="edad3" min="0" value="0"></label>
+        <label>34-38 <input type="number" id="edad4" min="0" value="0"></label>
+        <label>39-43 <input type="number" id="edad5" min="0" value="0"></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <label>Nivel de estudios:</label>
+      <div class="inline">
+        <label>Secundaria <input type="number" id="secundaria" min="0" value="0"></label>
+        <label>Universidad <input type="number" id="universidad" min="0" value="0"></label>
+        <label>Postgrado <input type="number" id="postgrado" min="0" value="0"></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <label>Interés en productos:</label>
+      <div class="inline">
+        <label>Tecnología <input type="number" id="tecnologia" min="0" value="0"></label>
+        <label>Moda <input type="number" id="moda" min="0" value="0"></label>
+        <label>Hogar <input type="number" id="hogar" min="0" value="0"></label>
+        <label>Deportes <input type="number" id="deportes" min="0" value="0"></label>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button type="button" class="btn-submit" onclick="procesarEncuesta()">Generar Resultados</button>
+      <button type="reset" class="btn-reset" onclick="resetResultados()">Reiniciar</button>
+    </div>
+  </form>
+
+  <div id="results">
+    <canvas id="chartCanvas"></canvas>
+    <div id="buyerPersona"></div>
+  </div>
+
+  <script>
+    let chart;
+
+    function procesarEncuesta() {
+      // Recoger datos
+      const hombres = parseInt(document.getElementById("hombres").value);
+      const mujeres = parseInt(document.getElementById("mujeres").value);
+      const otros = parseInt(document.getElementById("otros").value);
+
+      const edades = [
+        parseInt(document.getElementById("edad1").value),
+        parseInt(document.getElementById("edad2").value),
+        parseInt(document.getElementById("edad3").value),
+        parseInt(document.getElementById("edad4").value),
+        parseInt(document.getElementById("edad5").value)
+      ];
+
+      const estudios = {
+        secundaria: parseInt(document.getElementById("secundaria").value),
+        universidad: parseInt(document.getElementById("universidad").value),
+        postgrado: parseInt(document.getElementById("postgrado").value),
+      };
+
+      const intereses = {
+        tecnologia: parseInt(document.getElementById("tecnologia").value),
+        moda: parseInt(document.getElementById("moda").value),
+        hogar: parseInt(document.getElementById("hogar").value),
+        deportes: parseInt(document.getElementById("deportes").value),
+      };
+
+      // Gráfica acumulada
+      const ctx = document.getElementById("chartCanvas").getContext("2d");
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: [
+            "Hombres","Mujeres","Otros",
+            "18-23","24-28","29-33","34-38","39-43",
+            "Secundaria","Universidad","Postgrado",
+            "Tecnología","Moda","Hogar","Deportes"
+          ],
+          datasets: [{
+            label: "Encuesta Buyer Persona",
+            data: [
+              hombres, mujeres, otros,
+              ...edades,
+              estudios.secundaria, estudios.universidad, estudios.postgrado,
+              intereses.tecnologia, intereses.moda, intereses.hogar, intereses.deportes
+            ],
+            backgroundColor: [
+              "#007bff","#e83e8c","#6f42c1",
+              "#28a745","#20c997","#17a2b8","#ffc107","#fd7e14",
+              "#6610f2","#0dcaf0","#198754",
+              "#d63384","#6c757d","#fd7e14","#0d6efd"
+            ]
+          }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      // Generar Buyer Persona
+      function maxKey(obj) {
+        return Object.keys(obj).reduce((a,b) => obj[a] > obj[b] ? a : b);
+      }
+
+      const sexoDominante = hombres > mujeres && hombres > otros ? "Hombre" : mujeres > hombres && mujeres > otros ? "Mujer" : "Otro";
+      const rangoEdad = ["18-23","24-28","29-33","34-38","39-43"][edades.indexOf(Math.max(...edades))];
+      const nivelEstudios = { secundaria:"Secundaria", universidad:"Universidad", postgrado:"Postgrado" }[maxKey(estudios)];
+      const interes = { tecnologia:"Tecnología", moda:"Moda", hogar:"Hogar", deportes:"Deportes" }[maxKey(intereses)];
+
+      const buyerPersona = `
+        <h3>Perfil Buyer Persona Estimado</h3>
+        <p><strong>Sexo predominante:</strong> ${sexoDominante}</p>
+        <p><strong>Rango de edad:</strong> ${rangoEdad}</p>
+        <p><strong>Nivel de estudios:</strong> ${nivelEstudios}</p>
+        <p><strong>Interés principal:</strong> ${interes}</p>
+      `;
+      document.getElementById("buyerPersona").innerHTML = buyerPersona;
+    }
+
+    function resetResultados() {
+      if (chart) chart.destroy();
+      document.getElementById("buyerPersona").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
